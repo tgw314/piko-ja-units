@@ -17,7 +17,7 @@ patches {
     about {
         name = "Japanese number units for NewX"
         description = "Standalone Morphe patch that restores Japanese number units (万/億/兆) in the X (NewX) app"
-        source = "https://github.com/tgw314/japanese-numbers-bundle"
+        source = "https://github.com/tgw314/piko-ja-units"
         author = "tgw314"
         contact = "na"
         website = "na"

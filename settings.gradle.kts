@@ -1,4 +1,4 @@
-rootProject.name = "japanese-numbers-bundle"
+rootProject.name = "piko-ja-units"
 
 pluginManagement {
     repositories {
