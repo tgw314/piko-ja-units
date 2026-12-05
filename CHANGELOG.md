@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/tgw314/piko-ja-units/compare/v1.0.0...v1.0.1) (2026-12-05)
+
+### 🐛 Bug Fixes
+
+* watch piko pre-releases, not just stable ([b12f085](https://github.com/tgw314/piko-ja-units/commit/b12f085feeced0a3cb2ef361717dbb4250051eca))
+
 ## 1.0.0 (2026-12-05)
 
 ### ✨ New Features
