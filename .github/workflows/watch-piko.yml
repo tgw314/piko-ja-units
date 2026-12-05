@@ -19,8 +19,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG=$(gh api repos/crimera/piko/releases/latest --jq .tag_name)
-          URL=$(gh api repos/crimera/piko/releases/latest --jq .html_url)
+          TAG=$(gh api "repos/crimera/piko/releases?per_page=1" --jq .[0].tag_name)
+          URL=$(gh api "repos/crimera/piko/releases?per_page=1" --jq .[0].html_url)
           SEEN=$(cat watch/piko-latest.txt 2>/dev/null || echo "")
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "url=$URL" >> "$GITHUB_OUTPUT"
