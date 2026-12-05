@@ -1,0 +1,56 @@
+name: Watch piko releases
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check latest piko release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(gh api repos/crimera/piko/releases/latest --jq .tag_name)
+          URL=$(gh api repos/crimera/piko/releases/latest --jq .html_url)
+          SEEN=$(cat watch/piko-latest.txt 2>/dev/null || echo "")
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          if [ "$TAG" != "$SEEN" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Notify Muse via MuseKnock
+        if: steps.check.outputs.changed == 'true'
+        env:
+          HOOK_TOKEN: ${{ secrets.HOOK_TOKEN }}
+          TAG: ${{ steps.check.outputs.tag }}
+          URL: ${{ steps.check.outputs.url }}
+        run: |
+          MSG="piko の新しいリリース ${TAG} が公開されました: ${URL} 。piko-ja-units の X 対応バージョンとフィンガープリントを確認し、必要なら bump リリースをお願いします。"
+          curl -sS -X POST "https://museknock.k0k1.workers.dev/v1/hooks/custom" \
+            -H "Authorization: Bearer ${HOOK_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -H "X-Event-Type: piko-release" \
+            -H "Idempotency-Key: piko-${TAG}" \
+            -d "$(jq -n --arg m "$MSG" '{message: $m}')"
+
+      - name: Record seen tag
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          echo "${{ steps.check.outputs.tag }}" > watch/piko-latest.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add watch/piko-latest.txt
+          git commit -m "chore: record piko ${{ steps.check.outputs.tag }} as seen [skip ci]"
+          git push
